@@ -2,28 +2,35 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ContactList } from "@/components/contacts/ContactList";
+import { FormMessage } from "@/components/auth/FormMessage";
 import { buttonClassName } from "@/components/ui/Button";
 import { PlusIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
-import { PhotoViewer } from "@/components/ui/PhotoViewer";
 import { SearchInput } from "@/components/ui/SearchInput";
-import { filterProducts, listCategories, productCategory, productName } from "@/lib/products/catalog";
+import {
+  filterProducts,
+  formatPrice,
+  listCategories,
+  productName,
+} from "@/lib/products/catalog";
 import type { Product } from "@/types/product";
+import { AddToCartButton } from "./AddToCartButton";
 import { ProductAdmin } from "./admin/ProductAdmin";
 import { CategoryFilter } from "./CategoryFilter";
 import { ProductCard } from "./ProductCard";
-import { ProductPhoto } from "./ProductPhoto";
+import { ProductModal } from "./ProductModal";
 import { ShopMessage } from "./ShopMessage";
 
 type ShopCatalogProps = {
   products: Product[];
   /** Адміну показуємо кнопку «Додати» з вікном керування товарами. */
   isAdmin: boolean;
+  /** Кількість кожного товару в кошику; null — користувач не увійшов. */
+  cartQuantities: Record<string, number> | null;
 };
 
 // Каталог із миттєвим пошуком, фільтром категорій і вікном товару.
-export function ShopCatalog({ products, isAdmin }: ShopCatalogProps) {
+export function ShopCatalog({ products, isAdmin, cartQuantities }: ShopCatalogProps) {
   const t = useTranslations();
   const locale = useLocale();
   const [query, setQuery] = useState("");
@@ -31,9 +38,7 @@ export function ShopCatalog({ products, isAdmin }: ShopCatalogProps) {
   const [adminOpen, setAdminOpen] = useState(false);
   const [adminListOpen, setAdminListOpen] = useState(false);
   const [selected, setSelected] = useState<Product | null>(null);
-  // Контакти, відкриті з вікна товару: після їх закриття картка повертається.
-  const [asking, setAsking] = useState(false);
-  const [zoomed, setZoomed] = useState(false);
+  const [cartError, setCartError] = useState(false);
 
   const categories = useMemo(() => listCategories(products, locale), [products, locale]);
   // Категорія могла зникнути після видалення чи редагування товарів — її не враховуємо.
@@ -83,6 +88,13 @@ export function ShopCatalog({ products, isAdmin }: ShopCatalogProps) {
         )}
       </div>
 
+      {cartError && (
+        // Лишається на екрані й тоді, коли сторінку прокручено донизу.
+        <div className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-md rounded-md bg-black">
+          <FormMessage tone="error">{t("cart.addError")}</FormMessage>
+        </div>
+      )}
+
       {products.length === 0 ? (
         <ShopMessage text={t("shop.shelfEmpty")} placeholderLabel={t("common.placeholderAlt")} />
       ) : results.length === 0 ? (
@@ -95,76 +107,30 @@ export function ShopCatalog({ products, isAdmin }: ShopCatalogProps) {
                 name={productName(product, locale)}
                 article={product.article}
                 description={product.description}
+                price={product.price === null ? null : formatPrice(product.price, locale)}
                 imageUrl={product.imageUrl}
                 onSelect={() => setSelected(product)}
+                cartButton={
+                  <AddToCartButton
+                    productId={product.id}
+                    productName={productName(product, locale)}
+                    quantity={cartQuantities ? (cartQuantities[product.id] ?? 0) : null}
+                    stock={product.stock}
+                    onError={setCartError}
+                  />
+                }
               />
             </li>
           ))}
         </ul>
       )}
 
-      <Modal
-        open={selected !== null && !asking}
+      <ProductModal
+        // Свіжі дані зі списку: selected міг застаріти після оновлення.
+        product={selected && (products.find((p) => p.id === selected.id) ?? selected)}
+        cartQuantity={cartQuantities ? (cartQuantities[selected?.id ?? ""] ?? 0) : null}
         onClose={() => setSelected(null)}
-        title={selected ? productName(selected, locale) : ""}
-        closeLabel={t("common.close")}
-        maxWidthClass="max-w-3xl"
-      >
-        {selected && (
-          <div className="grid gap-5 md:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => setZoomed(true)}
-              aria-label={t("shop.zoomPhoto")}
-              aria-haspopup="dialog"
-              className="mx-auto block w-full max-w-sm cursor-zoom-in self-start rounded-md"
-            >
-              <ProductPhoto
-                imageUrl={selected.imageUrl}
-                placeholderLabel={t("common.placeholderAlt")}
-              />
-            </button>
-            <div className="flex min-w-0 flex-col gap-3">
-              <p className="text-muted">
-                {t("shop.article")}: {selected.article}
-              </p>
-              <p className="font-semibold">{productCategory(selected, locale)}</p>
-              {selected.description && (
-                // Зберігаємо абзаци, які ввів адмін.
-                <p className="whitespace-pre-line break-words text-muted">{selected.description}</p>
-              )}
-              {/* Кнопка внизу, по центру колонки з текстом. */}
-              <button
-                type="button"
-                onClick={() => setAsking(true)}
-                className={buttonClassName("solid", "mt-auto h-12 self-center px-6")}
-              >
-                {t("shop.ask")}
-              </button>
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      {selected && zoomed && (
-        <PhotoViewer
-          imageUrl={selected.imageUrl}
-          alt={productName(selected, locale)}
-          placeholderLabel={t("common.placeholderAlt")}
-          closeLabel={t("common.close")}
-          onClose={() => setZoomed(false)}
-        />
-      )}
-
-      <Modal
-        open={asking}
-        onClose={() => setAsking(false)}
-        title={t("contacts.title")}
-        closeLabel={t("common.close")}
-        maxWidthClass="max-w-xl"
-      >
-        <ContactList />
-      </Modal>
+      />
 
       {isAdmin && (
         <Modal

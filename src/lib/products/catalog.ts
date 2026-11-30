@@ -10,6 +10,16 @@ export function productCategory(product: Product, locale: string): string {
   return (locale === "en" && product.categoryEn?.trim()) || product.category;
 }
 
+/** Ціна в гривнях мовою інтерфейсу. */
+export function formatPrice(price: number, locale: string): string {
+  const digits = Number.isInteger(price) ? 0 : 2;
+  const value = new Intl.NumberFormat(locale === "en" ? "en-US" : "uk-UA", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(price);
+  return `${value} ${locale === "en" ? "UAH" : "грн"}`;
+}
+
 /** Категорії каталогу. Ключ — українська назва, підпис залежить від мови сайту. */
 export function listCategories(products: Product[], locale: string) {
   const labels = new Map<string, string>();

@@ -6,10 +6,12 @@ import { useTouchSpin } from "./useTouchSpin";
 
 // Клік по логотипу веде на головну й завжди прокручує сторінку на самий верх.
 export function LogoLink({ children }: { children: ReactNode }) {
-  const { spinning, toggle } = useTouchSpin();
+  const { ref, spinning, toggle, stop } = useTouchSpin<HTMLAnchorElement>();
 
   return (
     <Link
+      ref={ref}
+      onPointerCancel={stop}
       href="/"
       aria-label="JS Moto"
       className="shrink-0"

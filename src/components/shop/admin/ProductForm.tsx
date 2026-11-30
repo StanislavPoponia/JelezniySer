@@ -37,6 +37,8 @@ export function ProductForm({
     name: editing?.name ?? "",
     article: editing?.article ?? "",
     category: editing?.category ?? "",
+    price: editing?.price?.toString() ?? "",
+    stock: editing?.stock.toString() ?? "",
     nameEn: editing?.nameEn ?? "",
     categoryEn: editing?.categoryEn ?? "",
     description: editing?.description ?? "",
@@ -86,6 +88,24 @@ export function ProductForm({
         <Input {...field("article")} required pattern={NOT_BLANK} />
       </div>
       <Input {...field("category")} required pattern={NOT_BLANK} list={`${id}-categories`} />
+      <div className="grid gap-3.5 sm:grid-cols-2">
+        <Input
+          {...field("stock")}
+          type="number"
+          inputMode="numeric"
+          min="0"
+          step="1"
+          required
+        />
+        <Input
+          {...field("price")}
+          type="number"
+          inputMode="decimal"
+          min="0.01"
+          max="99999999"
+          step="0.01"
+        />
+      </div>
       <datalist id={`${id}-categories`}>
         {categories.map((category) => (
           <option key={category} value={category} />

@@ -1,8 +1,9 @@
 -- Тестові товари для перевірки магазину. Артикули починаються з DEMO-.
 -- Видалити всі тестові товари: delete from public.products where article like 'DEMO-%';
 
-insert into public.products (name, article, category, name_en, category_en)
-select v.name, v.article, v.category, v.name_en, v.category_en
+-- Потрібні міграції до 0006; кожного товару по 2 шт.
+insert into public.products (name, article, category, name_en, category_en, stock)
+select v.name, v.article, v.category, v.name_en, v.category_en, 2
 from (values
   ('Фільтр масляний',                    'DEMO-FM-101', 'Фільтри',            'Oil filter',                 'Filters'),
   ('Фільтр повітряний кросовий',         'DEMO-FP-102', 'Фільтри',            'Motocross air filter',       'Filters'),
@@ -33,3 +34,23 @@ from (values
   ('DEMO-GK-201', 'Комплект передніх гальмівних колодок. Сумісність із вашою моделлю уточнюйте в нас. Тестовий опис.')
 ) as v(article, description)
 where p.article = v.article and p.description is null;
+
+-- Тестові ціни в гривнях (потрібна міграція 0005).
+update public.products p set price = v.price
+from (values
+  ('DEMO-FM-101',  250),
+  ('DEMO-FP-102',  650),
+  ('DEMO-FT-103',  180),
+  ('DEMO-GK-201',  720),
+  ('DEMO-GD-202', 1850),
+  ('DEMO-LP-301', 2400),
+  ('DEMO-ZZ-302', 1100),
+  ('DEMO-DZ-303', 1650),
+  ('DEMO-PK-401', 4800),
+  ('DEMO-PD-402', 1350),
+  ('DEMO-SZ-501',  420),
+  ('DEMO-AK-502', 3900),
+  ('DEMO-SV-601',  580),
+  ('DEMO-PR-701', 3200)
+) as v(article, price)
+where p.article = v.article and p.price is null;

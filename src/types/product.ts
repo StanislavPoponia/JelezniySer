@@ -4,6 +4,10 @@ export type Product = {
   /** Артикул / код запчастини */
   article: string;
   category: string;
+  /** Ціна в гривнях (null — ціну не вказано) */
+  price: number | null;
+  /** Скільки штук є в наявності */
+  stock: number;
   /** Назва англійською (null — використовується українська) */
   nameEn: string | null;
   /** Категорія англійською (null — використовується українська) */

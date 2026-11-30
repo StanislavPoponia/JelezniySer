@@ -1,34 +1,34 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { signOut } from "@/lib/auth/actions";
 import { buttonClassName } from "@/components/ui/Button";
+import { CartIcon } from "@/components/ui/icons";
+import { CartCount } from "./CartCount";
 import { NavLink } from "./NavLink";
 
 type UserMenuProps = {
   isLoggedIn: boolean;
+  /** Кількість товарів у кошику; коли вони є, кнопка кошика стає білою. */
+  cartCount?: number;
   orientation?: "row" | "column";
 };
 
-function CartIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="9" cy="20" r="1.5" />
-      <circle cx="18" cy="20" r="1.5" />
-      <path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6" />
-    </svg>
-  );
-}
+// «Увійти»: колесо стоїть у рядку поруч із написом, тому вони центруються разом.
+// Поки колеса не видно, його ширина нульова й по центру лишається сам напис.
+const loginClass = [
+  "min-w-28 gap-0! [&>span]:origin-center",
+  "[&>svg]:static [&>svg]:w-0 [&>svg]:translate-y-0 [&>svg]:transition-[scale,opacity,width,margin]",
+  "[&:is(:hover,:focus-visible,[aria-current=page])>svg]:mr-1.5",
+  "[&:is(:hover,:focus-visible,[aria-current=page])>svg]:w-5.5",
+].join(" ");
 
-export async function UserMenu({ isLoggedIn, orientation = "row" }: UserMenuProps) {
+// Порожній «Кошик»: колесо всередині кнопки, тож сірий фон при наведенні охоплює і його.
+const emptyCartClass = "pl-8 pr-3 [&>span]:origin-center [&>svg]:left-1";
+
+// Білий «Кошик» із товарами: колесо поза кнопкою, поруч зліва (у хедері для нього відступ ml-7).
+const filledCartClass =
+  "[&>span]:origin-center [&>svg]:right-full [&>svg]:left-auto [&>svg]:mr-1.5 [&>svg]:text-foreground";
+
+export async function UserMenu({ isLoggedIn, cartCount = 0, orientation = "row" }: UserMenuProps) {
   const t = await getTranslations("nav");
   const locale = await getLocale();
   // Кнопки завжди в один ряд; у бургер-меню (column) — по центру.
@@ -37,7 +37,7 @@ export async function UserMenu({ isLoggedIn, orientation = "row" }: UserMenuProp
   if (!isLoggedIn) {
     return (
       <div className={`flex gap-2 ${direction}`}>
-        <NavLink href="/login" className={buttonClassName("outline", "min-w-28")}>
+        <NavLink href="/login" className={buttonClassName("outline", loginClass)}>
           {t("login")}
         </NavLink>
       </div>
@@ -46,9 +46,21 @@ export async function UserMenu({ isLoggedIn, orientation = "row" }: UserMenuProp
 
   return (
     <div className={`flex gap-2 ${direction}`}>
-      <NavLink href="/cart" className={buttonClassName("ghost", "min-w-28 pl-7 pr-3")}>
-        <CartIcon />
+      <NavLink
+        href="/cart"
+        // Напис росте від центру й не торкається країв.
+        className={
+          cartCount > 0
+            ? buttonClassName(
+                "solid",
+                `px-3! ${filledCartClass} ${orientation === "row" ? "ml-7" : ""}`,
+              )
+            : buttonClassName("ghost", emptyCartClass)
+        }
+      >
+        <CartIcon className="h-4.5 w-4.5" />
         {t("cart")}
+        {cartCount > 0 && <CartCount count={cartCount} />}
       </NavLink>
       <form action={signOut} className="contents">
         <input type="hidden" name="locale" value={locale} />

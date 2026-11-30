@@ -5,11 +5,15 @@ import { useTranslations } from "next-intl";
 
 type MobileMenuProps = {
   children: ReactNode;
+  /** Кількість товарів у кошику; коли вони є, кнопка меню біла й показує це число. */
+  cartCount: number;
 };
 
 // Бургер-меню для телефона й планшета. Вміст рендериться сервером і лише ховається.
-export function MobileMenu({ children }: MobileMenuProps) {
-  const t = useTranslations("common");
+export function MobileMenu({ children, cartCount }: MobileMenuProps) {
+  const t = useTranslations();
+  const hasCart = cartCount > 0;
+  const lineColor = hasCart ? "bg-background" : "bg-foreground";
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -29,23 +33,36 @@ export function MobileMenu({ children }: MobileMenuProps) {
         type="button"
         aria-expanded={open}
         aria-controls="mobile-menu"
-        aria-label={t("menu")}
+        aria-label={
+          hasCart ? `${t("common.menu")}. ${t("cart.inCart", { count: cartCount })}` : t("common.menu")
+        }
         onClick={() => setOpen((v) => !v)}
-        className="flex h-10 w-10 items-center justify-center rounded-md border border-line-strong transition-[width,height] duration-300 group-data-[scrolled=true]:h-8 group-data-[scrolled=true]:w-8"
+        className={`relative flex h-10 w-10 items-center justify-center rounded-md border transition-[width,height] duration-300 group-data-[scrolled=true]:h-8 group-data-[scrolled=true]:w-8 ${
+          hasCart ? "border-foreground bg-foreground" : "border-line-strong"
+        }`}
       >
+        {/* Число видно й коли меню закрите. */}
+        {hasCart && (
+          <span
+            aria-hidden="true"
+            className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border border-foreground bg-background px-1 text-[11px] font-bold leading-none text-foreground"
+          >
+            {cartCount}
+          </span>
+        )}
         <span className="relative block h-3.5 w-5">
           <span
-            className={`absolute left-0 h-0.5 w-5 bg-foreground transition-all ${
+            className={`absolute left-0 h-0.5 w-5 ${lineColor} transition-all ${
               open ? "top-1.5 rotate-45" : "top-0"
             }`}
           />
           <span
-            className={`absolute left-0 top-1.5 h-0.5 w-5 bg-foreground transition-opacity ${
+            className={`absolute left-0 top-1.5 h-0.5 w-5 ${lineColor} transition-opacity ${
               open ? "opacity-0" : "opacity-100"
             }`}
           />
           <span
-            className={`absolute left-0 h-0.5 w-5 bg-foreground transition-all ${
+            className={`absolute left-0 h-0.5 w-5 ${lineColor} transition-all ${
               open ? "top-1.5 -rotate-45" : "top-3"
             }`}
           />

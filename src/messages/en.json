@@ -83,7 +83,8 @@
     "error": "Could not load the catalogue. Please try again later or contact us.",
     "notFound": "Nothing found. Contact us and we will find the part you need.",
     "shelfEmpty": "We are still stocking the shelves. Please check back soon or contact us.",
-    "zoomPhoto": "Enlarge photo"
+    "zoomPhoto": "Enlarge photo",
+    "askAvailability": "Ask about availability"
   },
   "repair": {
     "title": "Repair",
@@ -127,7 +128,26 @@
   },
   "cart": {
     "title": "Cart",
-    "empty": "Your cart is empty."
+    "empty": "Your cart is empty.",
+    "add": "Add to cart",
+    "inCart": "In cart: {count}",
+    "addError": "Could not add the product to the cart. Please try again.",
+    "error": "Could not load the cart. Please try again later.",
+    "updateError": "Could not update the cart. Please try again.",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "remove": "Remove from cart",
+    "noPrice": "Price on request",
+    "total": "Total",
+    "unpriced": "Does not include products priced on request.",
+    "order": "Order",
+    "toShop": "Go to the shop",
+    "clear": "Clear cart",
+    "clearShort": "Clear",
+    "clearConfirm": "Remove all products from the cart?",
+    "noMore": "No more in stock",
+    "soldOut": "Out of stock",
+    "available": "Only {count} in stock"
   },
   "auth": {
     "email": "Email",
@@ -198,6 +218,9 @@
     "remove": "Delete",
     "showList": "Show products",
     "hideList": "Hide products",
-    "description": "More about the product (optional)"
+    "description": "More about the product (optional)",
+    "price": "Price, UAH (optional)",
+    "stock": "Quantity in stock",
+    "pieces": "{count} pcs"
   }
 }

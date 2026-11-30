@@ -10,10 +10,12 @@ type ContactsModalProps = {
   /** Декоративний значок усередині кнопки. */
   icon?: ReactNode;
   labelClassName?: string;
+  /** Свій напис на кнопці замість «Контакти». */
+  label?: string;
 };
 
 // Кнопка «Контакти» + вікно з адресою, телефонами, поштою, графіком і картою.
-export function ContactsModal({ className, icon, labelClassName }: ContactsModalProps) {
+export function ContactsModal({ className, icon, labelClassName, label }: ContactsModalProps) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
 
@@ -21,7 +23,7 @@ export function ContactsModal({ className, icon, labelClassName }: ContactsModal
     <>
       <button type="button" onClick={() => setOpen(true)} className={className}>
         {icon}
-        <span className={labelClassName}>{t("nav.contacts")}</span>
+        <span className={labelClassName}>{label ?? t("nav.contacts")}</span>
       </button>
       <Modal
         open={open}

@@ -2,11 +2,12 @@
 
 import { useId, useRef, useState } from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FormMessage } from "@/components/auth/FormMessage";
 import { ChevronIcon, PencilIcon, TrashIcon } from "@/components/ui/icons";
 import { MotoWheel } from "@/components/ui/MotoWheel";
 import { useRouter } from "@/i18n/navigation";
+import { formatPrice } from "@/lib/products/catalog";
 import { deleteProduct } from "@/lib/products/mutations";
 import type { Product } from "@/types/product";
 import { ProductForm } from "./ProductForm";
@@ -26,6 +27,7 @@ type ProductAdminProps = {
 // Керування товарами: форма додавання/редагування та список усіх товарів, що розгортається.
 export function ProductAdmin({ products, listOpen, onToggleList }: ProductAdminProps) {
   const t = useTranslations("admin");
+  const locale = useLocale();
   const router = useRouter();
   const listId = useId();
   const [editing, setEditing] = useState<Product | null>(null);
@@ -126,6 +128,8 @@ export function ProductAdmin({ products, listOpen, onToggleList }: ProductAdminP
                       <strong className="text-sm">{product.name}</strong>
                       <small className="text-muted">
                         {product.article} · {product.category}
+                        {product.price !== null && ` · ${formatPrice(product.price, locale)}`}
+                        {` · ${t("pieces", { count: product.stock })}`}
                       </small>
                     </span>
                     <button

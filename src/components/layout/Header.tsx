@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { LogoLink } from "./LogoLink";
+import { getCartCount } from "@/lib/cart/queries";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/ui/Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -13,6 +14,8 @@ export async function Header() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const isLoggedIn = Boolean(data?.claims);
+  // Після зміни кошика сторінка викликає router.refresh(), і число тут оновлюється.
+  const cartCount = isLoggedIn ? await getCartCount() : 0;
 
   return (
     <HeaderShell>
@@ -34,13 +37,13 @@ export async function Header() {
         </div>
 
         <div className="hidden justify-self-end lg:block">
-          <UserMenu isLoggedIn={isLoggedIn} />
+          <UserMenu isLoggedIn={isLoggedIn} cartCount={cartCount} />
         </div>
 
         <div className="ml-auto lg:hidden">
-          <MobileMenu>
+          <MobileMenu cartCount={cartCount}>
             <NavLinks orientation="column" />
-            <UserMenu isLoggedIn={isLoggedIn} orientation="column" />
+            <UserMenu isLoggedIn={isLoggedIn} cartCount={cartCount} orientation="column" />
           </MobileMenu>
         </div>
       </div>

@@ -3,12 +3,18 @@
 import type { ReactNode } from "react";
 import { useTouchSpin } from "./useTouchSpin";
 
-// Обгортка для логотипа без посилання (футер): дотик крутить колесо, повторний — зупиняє.
+// Обгортка для логотипа без посилання (футер): дотик крутить колесо, а зупиняє його useTouchSpin.
 export function LogoSpin({ children }: { children: ReactNode }) {
-  const { spinning, toggle } = useTouchSpin();
+  const { ref, spinning, toggle, stop } = useTouchSpin<HTMLDivElement>();
 
   return (
-    <div data-spin={spinning} onClick={toggle} className="shrink-0">
+    <div
+      ref={ref}
+      data-spin={spinning}
+      onClick={toggle}
+      onPointerCancel={stop}
+      className="shrink-0"
+    >
       {children}
     </div>
   );

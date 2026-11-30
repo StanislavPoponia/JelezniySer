@@ -9,6 +9,10 @@ export type ProductInput = {
   name: string;
   article: string;
   category: string;
+  /** Порожній рядок — ціну не вказано. */
+  price: string;
+  /** Кількість у наявності, ціле число від 0. */
+  stock: string;
   nameEn: string;
   categoryEn: string;
   description: string;
@@ -39,6 +43,8 @@ export async function saveProduct(input: ProductInput, editing: Product | null) 
     name: input.name.trim(),
     article: input.article.trim(),
     category: input.category.trim(),
+    price: input.price ? Number(input.price) : null,
+    stock: Number(input.stock),
     name_en: input.nameEn.trim() || null,
     category_en: input.categoryEn.trim() || null,
     description: input.description.trim() || null,

@@ -111,6 +111,29 @@ a:focus-visible .logo-text,
   }
 }
 
+/* Поля реєстрації, входу та форми товару: при наведенні контур стає білим і товщим (фон не змінюється).
+   Товщина додається тінню, тому поле й сусідні елементи не зсуваються. */
+.hover-fields input,
+.hover-fields textarea {
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+@media (hover: hover) {
+  .hover-fields input:hover:not(:disabled),
+  .hover-fields textarea:hover:not(:disabled) {
+    border-color: var(--color-foreground);
+    box-shadow: 0 0 0 2px var(--color-foreground);
+  }
+
+  /* Поле з помилкою лишається червоним, щоб помилку було видно й під курсором. */
+  .hover-fields input[aria-invalid="true"]:hover:not(:disabled) {
+    border-color: var(--color-danger);
+    box-shadow: 0 0 0 2px var(--color-danger);
+  }
+}
+
 ::selection {
   background: var(--color-foreground);
   color: var(--color-background);

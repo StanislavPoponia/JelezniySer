@@ -80,7 +80,7 @@ export function ProductForm({
   };
 
   return (
-    <form onSubmit={submit} className="grid gap-3.5 rounded-lg border border-line bg-surface p-4">
+    <form onSubmit={submit} className="hover-fields grid gap-3.5 rounded-lg border border-line bg-surface p-4">
       <h3 className="text-base font-bold">{editing ? t("editTitle") : t("addTitle")}</h3>
 
       <div className="grid gap-3.5 sm:grid-cols-2">

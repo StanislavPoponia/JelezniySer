@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { AuthFormState } from "@/types/auth";
 
 const MIN_PASSWORD_LENGTH = 8;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function readLocale(formData: FormData): Locale {
   const value = formData.get("locale");
@@ -35,7 +36,11 @@ function mapAuthError(code: string | undefined): string {
     case "email_exists":
       return "userExists";
     case "weak_password":
-      return "passwordTooShort";
+      return "weakPassword";
+    case "email_address_invalid":
+      return "emailInvalid";
+    case "email_address_not_authorized":
+      return "emailNotAllowed";
     case "over_request_rate_limit":
     case "over_email_send_rate_limit":
       return "tooManyRequests";
@@ -75,9 +80,14 @@ export async function signUp(
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirmPassword") ?? "");
 
-  if (!email) return { error: "emailRequired" };
-  if (password.length < MIN_PASSWORD_LENGTH) return { error: "passwordTooShort" };
-  if (password !== confirm) return { error: "passwordMismatch" };
+  // Перевіряємо всі поля одразу, щоб показати кожну помилку біля свого поля.
+  const fieldErrors: NonNullable<AuthFormState>["fieldErrors"] = {};
+  if (!email) fieldErrors.email = "emailRequired";
+  else if (!EMAIL_PATTERN.test(email)) fieldErrors.email = "emailInvalid";
+  if (password.length < MIN_PASSWORD_LENGTH) fieldErrors.password = "passwordTooShort";
+  if (!confirm) fieldErrors.confirmPassword = "confirmRequired";
+  else if (password !== confirm) fieldErrors.confirmPassword = "passwordMismatch";
+  if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
 
   const origin = await getOrigin();
   const supabase = await createClient();
@@ -90,10 +100,17 @@ export async function signUp(
     },
   });
 
-  if (error) return { error: mapAuthError(error.code) };
+  if (error) {
+    const key = mapAuthError(error.code);
+    if (key === "weakPassword") return { fieldErrors: { password: key } };
+    if (["emailInvalid", "emailNotAllowed", "userExists"].includes(key)) {
+      return { fieldErrors: { email: key } };
+    }
+    return { error: key };
+  }
   // Supabase не видає помилку для вже існуючого email, а повертає користувача без identities.
   if (data.user && data.user.identities?.length === 0) {
-    return { error: "userExists" };
+    return { fieldErrors: { email: "userExists" } };
   }
 
   return { success: true };

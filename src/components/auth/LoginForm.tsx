@@ -19,7 +19,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
   const errorKey = state?.error ?? initialError;
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="hover-fields flex flex-col gap-4">
       <input type="hidden" name="locale" value={locale} />
       <Input label={t("email")} name="email" type="email" autoComplete="email" required />
       <Input

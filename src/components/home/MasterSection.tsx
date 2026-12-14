@@ -1,5 +1,7 @@
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { MotoPlaceholder } from "@/components/ui/MotoPlaceholder";
+import garage from "../../../public/images/master-garage.jpg";
 
 const FACTS = ["experience", "qualification", "dedication"] as const;
 
@@ -7,7 +9,10 @@ export async function MasterSection() {
   const t = await getTranslations();
 
   return (
-    <section className="border-t border-line">
+    <section className="relative isolate overflow-hidden border-t border-line">
+      <Image src={garage} alt="" fill sizes="100vw" placeholder="blur" className="-z-20 -scale-x-100 object-cover" />
+      {/* Затемнення справа наліво: текст стоїть праворуч. На вузькому екрані — рівномірне. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/70 lg:bg-transparent lg:bg-linear-to-l lg:from-black lg:via-black/90 lg:via-50% lg:to-black/20" />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:items-center">
         <div className="grid grid-cols-2 gap-4">
           <MotoPlaceholder label={t("common.placeholderAlt")} className="col-span-2" />

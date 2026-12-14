@@ -2,9 +2,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CartList } from "@/components/cart/CartList";
 import { buttonClassName } from "@/components/ui/Button";
 import { MotoPlaceholder } from "@/components/ui/MotoPlaceholder";
+import { PageBackground } from "@/components/ui/PageBackground";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Link, redirect } from "@/i18n/navigation";
 import { getCart } from "@/lib/cart/queries";
+import shopGarage from "../../../../public/images/shop-garage.jpg";
 
 export default async function CartPage({
   params,
@@ -24,6 +26,7 @@ export default async function CartPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <PageBackground image={shopGarage} />
       <PageHeader title={t("cart.title")} />
       {cart.items?.length ? (
         <CartList items={cart.items} />

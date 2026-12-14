@@ -1,8 +1,10 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CollectionGallery } from "@/components/collection/CollectionGallery";
+import { PageBackground } from "@/components/ui/PageBackground";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getIsAdmin } from "@/lib/auth/is-admin";
 import { getCollection } from "@/lib/collection/queries";
+import cafeRacer from "../../../../public/images/caferacer.jpg";
 
 export default async function CollectionPage({
   params,
@@ -16,6 +18,7 @@ export default async function CollectionPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <PageBackground image={cafeRacer} />
       <PageHeader title={t("collection.title")} intro={t("collection.intro")} />
       {items ? (
         <CollectionGallery items={items} isAdmin={isAdmin} />

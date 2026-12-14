@@ -51,7 +51,7 @@
   "home": {
     "about": {
       "title": "About us",
-      "text": "JS Moto is a motorcycle shop and workshop in Chernivtsi. We restore, repair and diagnose motorcycles, from routine maintenance to a full rebuild.",
+      "text": "JelezniySerMoto is a motorcycle shop and workshop in Chernivtsi. We restore, repair and diagnose motorcycles, from routine maintenance to a full rebuild.",
       "points": {
         "restoration": "Restoration",
         "repair": "Repair",
@@ -103,7 +103,8 @@
         "text": "We bring a bike back to a look and performance close to factory."
       }
     },
-    "soon": "The full list of services and prices will appear soon."
+    "soon": "The full list of services and prices will appear soon.",
+    "order": "Order a service"
   },
   "collection": {
     "title": "My collection",

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { youtubeThumbnail } from "@/lib/collection/config";
 import type { CollectionItem } from "@/types/collection";
 
 type CollectionCardProps = {
@@ -19,15 +20,25 @@ export function CollectionCard({ item, onSelect }: CollectionCardProps) {
           <Image src={item.mediaUrl} alt="" fill unoptimized className="object-cover" />
         ) : (
           <>
-            {/* #t=0.1 — щоб і на телефоні було видно кадр, а не чорний прямокутник. */}
-            <video
-              src={`${item.mediaUrl}#t=0.1`}
-              preload="metadata"
-              muted
-              playsInline
-              aria-hidden="true"
-              className="pointer-events-none h-full w-full object-cover"
-            />
+            {item.mediaType === "youtube" ? (
+              <Image
+                src={youtubeThumbnail(item.mediaPath)}
+                alt=""
+                fill
+                unoptimized
+                className="object-cover"
+              />
+            ) : (
+              /* #t=0.1 — щоб і на телефоні було видно кадр, а не чорний прямокутник. */
+              <video
+                src={`${item.mediaUrl}#t=0.1`}
+                preload="metadata"
+                muted
+                playsInline
+                aria-hidden="true"
+                className="pointer-events-none h-full w-full object-cover"
+              />
+            )}
             <span
               aria-hidden="true"
               className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-black/70"

@@ -1,11 +1,11 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { CartList } from "@/components/cart/CartList";
-import { buttonClassName } from "@/components/ui/Button";
-import { MotoPlaceholder } from "@/components/ui/MotoPlaceholder";
+import { CartView } from "@/components/cart/CartView";
 import { PageBackground } from "@/components/ui/PageBackground";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Link, redirect } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
 import { getCart } from "@/lib/cart/queries";
+import { getOrders } from "@/lib/orders/queries";
+import { createClient } from "@/lib/supabase/server";
 import shopGarage from "../../../../public/images/shop-garage.jpg";
 
 export default async function CartPage({
@@ -22,25 +22,32 @@ export default async function CartPage({
     return redirect({ href: "/login", locale });
   }
 
-  const t = await getTranslations();
+  const [t, orders] = await Promise.all([getTranslations(), getOrders()]);
+  // Ім'я з реєстрації лежить у метаданих користувача (токен), окремий запит у базу не потрібен.
+  const { data: auth } = await (await createClient()).auth.getClaims();
+  const fullName = String(auth?.claims?.user_metadata?.full_name ?? "").trim();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <PageBackground image={shopGarage} />
-      <PageHeader title={t("cart.title")} />
-      {cart.items?.length ? (
-        <CartList items={cart.items} />
-      ) : (
-        <div className="flex flex-col items-center gap-4">
-          <MotoPlaceholder label={t("common.placeholderAlt")} className="w-full max-w-xl" />
-          <p className="text-muted">{cart.items ? t("cart.empty") : t("cart.error")}</p>
-          {cart.items && (
-            <Link href="/shop" className={buttonClassName("solid", "h-12 px-7")}>
-              {t("cart.toShop")}
-            </Link>
-          )}
-        </div>
-      )}
+      <PageHeader
+        title={t("cart.title")}
+        action={
+          fullName ? (
+            <p className="max-w-xs break-words text-right text-lg text-foreground">
+              {t("cart.customer")}
+              <br />
+              {fullName}
+            </p>
+          ) : undefined
+        }
+      />
+      <CartView
+        items={cart.items}
+        orders={orders}
+        defaultName={fullName}
+        defaultEmail={String(auth?.claims?.email ?? "")}
+      />
     </div>
   );
 }

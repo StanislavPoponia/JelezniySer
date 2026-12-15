@@ -12,3 +12,25 @@ export const VIDEO_TYPES: Record<string, string> = {
 };
 
 export const FILE_ACCEPT = ["image/*", ...Object.keys(VIDEO_TYPES)].join(",");
+
+/** ID відео з посилання YouTube (watch, youtu.be, shorts, embed, live). null — не схоже на YouTube. */
+export function parseYouTubeId(input: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^(www|m)\./, "");
+  let id: string | null = null;
+  if (host === "youtu.be") {
+    id = url.pathname.split("/")[1] ?? null;
+  } else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    const [kind, value] = url.pathname.split("/").filter(Boolean);
+    id = kind === "watch" ? url.searchParams.get("v") : ["shorts", "embed", "live"].includes(kind) ? (value ?? null) : null;
+  }
+  return id && /^[\w-]{11}$/.test(id) ? id : null;
+}
+
+export const youtubeThumbnail = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+export const youtubeEmbed = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?rel=0`;

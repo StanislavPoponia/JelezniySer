@@ -3,21 +3,33 @@
 import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { FormMessage } from "@/components/auth/FormMessage";
-import { ContactsModal } from "@/components/contacts/ContactsModal";
 import { ProductModal } from "@/components/shop/ProductModal";
 import { ProductPhoto } from "@/components/shop/ProductPhoto";
-import { buttonClassName } from "@/components/ui/Button";
+import { Button, buttonClassName } from "@/components/ui/Button";
 import { TrashIcon } from "@/components/ui/icons";
+import { Modal } from "@/components/ui/Modal";
 import { useRouter } from "@/i18n/navigation";
 import { clearCart, removeFromCart, setCartQuantity } from "@/lib/cart/mutations";
 import { formatPrice, productName } from "@/lib/products/catalog";
 import type { CartItem } from "@/types/cart";
+import { OrderForm } from "./OrderForm";
 
 const stepButtonClass =
   "flex h-10 w-10 items-center justify-center text-xl transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30";
 
 // Товари в кошику: зміна кількості, видалення та підсумок.
-export function CartList({ items }: { items: CartItem[] }) {
+export function CartList({
+  items,
+  onOrdered,
+  defaultName,
+  defaultEmail,
+}: {
+  items: CartItem[];
+  defaultName: string;
+  defaultEmail: string;
+  /** Викликається після оформлення замовлення (відкрити вікно контактів). */
+  onOrdered: () => void;
+}) {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
@@ -40,6 +52,8 @@ export function CartList({ items }: { items: CartItem[] }) {
       router.refresh();
     });
   };
+
+  const [ordering, setOrdering] = useState(false);
 
   // Рахуємо в копійках, щоб не накопичувалась похибка дробових чисел.
   const total =
@@ -147,7 +161,15 @@ export function CartList({ items }: { items: CartItem[] }) {
 
       {/* Під картками: зліва «Замовити» (відкриває вікно контактів), справа очищення. */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ContactsModal label={t("cart.order")} className={buttonClassName("solid", "h-12! px-7")} />
+        <Button
+          type="button"
+          variant="solid"
+          onClick={() => setOrdering(true)}
+          aria-haspopup="dialog"
+          className="h-12! px-7"
+        >
+          {t("cart.order")}
+        </Button>
         <button
           type="button"
           onClick={() => {
@@ -164,6 +186,27 @@ export function CartList({ items }: { items: CartItem[] }) {
           <span className="min-[360px]:hidden">{t("cart.clearShort")}</span>
         </button>
       </div>
+
+      <Modal
+        open={ordering}
+        onClose={() => setOrdering(false)}
+        title={t("cart.form.heading")}
+        closeLabel={t("common.close")}
+        maxWidthClass="max-w-xl"
+      >
+        {/* Форма живе лише поки вікно відкрите, тож поля щоразу чисті. */}
+        {ordering && (
+          <OrderForm
+            defaultName={defaultName}
+            defaultEmail={defaultEmail}
+            onDone={() => {
+              setOrdering(false);
+              onOrdered();
+              router.refresh();
+            }}
+          />
+        )}
+      </Modal>
 
       <ProductModal
         product={opened?.product ?? null}

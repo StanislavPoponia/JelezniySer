@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { MotoPlaceholder } from "@/components/ui/MotoPlaceholder";
+import { useScrollLock } from "@/components/ui/useScrollLock";
 
 type PhotoViewerProps = {
   imageUrl: string | null;
@@ -17,6 +18,7 @@ type PhotoViewerProps = {
 // Закривається натисканням поза фото, кнопкою × або клавішею Escape.
 export function PhotoViewer({ imageUrl, alt, placeholderLabel, closeLabel, onClose }: PhotoViewerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  useScrollLock(true);
 
   // showModal кладе вікно поверх уже відкритої картки.
   useEffect(() => {

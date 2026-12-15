@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { FormMessage } from "@/components/auth/FormMessage";
+import { ContactsModal } from "@/components/contacts/ContactsModal";
 import { buttonClassName } from "@/components/ui/Button";
 import { PlusIcon } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
@@ -110,6 +111,17 @@ export function ShopCatalog({ products, isAdmin, cartQuantities }: ShopCatalogPr
                 price={product.price === null ? null : formatPrice(product.price, locale)}
                 imageUrl={product.imageUrl}
                 onSelect={() => setSelected(product)}
+                askButton={
+                  product.stock === 0 ? (
+                    <ContactsModal
+                      label={t("shop.askAvailability")}
+                      className={buttonClassName(
+                        "solid",
+                        "h-auto! min-h-11 w-full whitespace-normal! px-2 py-1.5 text-center text-sm leading-tight",
+                      )}
+                    />
+                  ) : undefined
+                }
                 cartButton={
                   <AddToCartButton
                     productId={product.id}

@@ -80,16 +80,19 @@ export function ProductModal({ product, cartQuantity, onClose }: ProductModalPro
                     "h-auto! min-h-12 min-w-0 whitespace-normal! px-6 py-2 text-center leading-tight max-sm:px-3",
                   )}
                 >
-                  {product.price === null ? t("shop.ask") : t("shop.askAvailability")}
+                  {product.price === null && product.stock > 0 ? t("shop.ask") : t("shop.askAvailability")}
                 </button>
-                <AddToCartButton
-                  size="large"
-                  productId={product.id}
-                  productName={productName(product, locale)}
-                  quantity={cartQuantity}
-                  stock={product.stock}
-                  onError={setCartError}
-                />
+                {/* Немає в наявності: кошика нема, лишається лише запит. */}
+                {product.stock > 0 && (
+                  <AddToCartButton
+                    size="large"
+                    productId={product.id}
+                    productName={productName(product, locale)}
+                    quantity={cartQuantity}
+                    stock={product.stock}
+                    onError={setCartError}
+                  />
+                )}
               </div>
               {/* Вікно перекриває сторінку, тому помилку показуємо в ньому. */}
               {cartError && <FormMessage tone="error">{t("cart.addError")}</FormMessage>}

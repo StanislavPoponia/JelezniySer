@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { CollectionItem, MediaType } from "@/types/collection";
-import { COLLECTION_BUCKET } from "./config";
+import { COLLECTION_BUCKET, youtubeEmbed } from "./config";
 
 /** Уся колекція, нові спочатку. null — не вдалося завантажити. */
 export async function getCollection(): Promise<CollectionItem[] | null> {
@@ -21,6 +21,9 @@ export async function getCollection(): Promise<CollectionItem[] | null> {
     description: row.description,
     mediaType: row.media_type as MediaType,
     mediaPath: row.media_path,
-    mediaUrl: supabase.storage.from(COLLECTION_BUCKET).getPublicUrl(row.media_path).data.publicUrl,
+    mediaUrl:
+      row.media_type === "youtube"
+        ? youtubeEmbed(row.media_path)
+        : supabase.storage.from(COLLECTION_BUCKET).getPublicUrl(row.media_path).data.publicUrl,
   }));
 }

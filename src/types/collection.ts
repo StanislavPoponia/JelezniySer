@@ -1,4 +1,5 @@
-export type MediaType = "image" | "video";
+/** youtube — відео з YouTube: у mediaPath лежить ID відео, файлу в сховищі немає. */
+export type MediaType = "image" | "video" | "youtube";
 
 export type CollectionItem = {
   id: string;

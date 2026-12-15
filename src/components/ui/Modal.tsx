@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { MotoWheel } from "@/components/ui/MotoWheel";
+import { useScrollLock } from "@/components/ui/useScrollLock";
 
 type ModalProps = {
   open: boolean;
@@ -29,6 +30,8 @@ export function Modal({ open, onClose, title, closeLabel, maxWidthClass = "max-w
   const dialogRef = useRef<HTMLDialogElement>(null);
   // Вікон на сторінці кілька, тому в кожного заголовка свій id.
   const titleId = useId();
+
+  useScrollLock(open);
 
   useEffect(() => {
     const dialog = dialogRef.current;

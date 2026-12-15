@@ -115,6 +115,16 @@ export function CollectionGallery({ items, isAdmin }: CollectionGalleryProps) {
                   className="object-contain"
                 />
               </button>
+            ) : selected.mediaType === "youtube" ? (
+              <iframe
+                key={selected.id}
+                src={selected.mediaUrl}
+                title={selected.title}
+                allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="aspect-video w-full rounded-md bg-black"
+              />
             ) : (
               <video
                 key={selected.id}
@@ -162,12 +172,15 @@ export function CollectionGallery({ items, isAdmin }: CollectionGalleryProps) {
           closeLabel={t("common.close")}
           maxWidthClass="max-w-xl"
         >
-          <CollectionForm
-            onAdded={() => {
-              setAdding(false);
-              router.refresh();
-            }}
-          />
+          {/* Форма існує лише поки вікно відкрите, тому після закриття поля очищаються. */}
+          {adding && (
+            <CollectionForm
+              onAdded={() => {
+                setAdding(false);
+                router.refresh();
+              }}
+            />
+          )}
         </Modal>
       )}
     </>

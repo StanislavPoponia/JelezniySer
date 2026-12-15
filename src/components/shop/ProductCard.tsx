@@ -12,6 +12,8 @@ type ProductCardProps = {
   onSelect: () => void;
   /** Кнопка кошика в правому нижньому куті. */
   cartButton: ReactNode;
+  /** Товару немає в наявності: замість ціни й кошика — кнопка «Дізнатись про наявність». */
+  askButton?: ReactNode;
 };
 
 // Скільки слів опису показуємо на картці.
@@ -34,6 +36,7 @@ export function ProductCard({
   imageUrl,
   onSelect,
   cartButton,
+  askButton,
 }: ProductCardProps) {
   const t = useTranslations();
 
@@ -62,10 +65,14 @@ export function ProductCard({
         </span>
         {/* Рядок ціни: праворуч лишається місце під кнопку кошика. */}
         <span className="mt-auto flex h-11 w-full min-w-0 items-center pr-13">
-          <span className="truncate text-base font-extrabold sm:text-lg">{price}</span>
+          {!askButton && <span className="truncate text-base font-extrabold sm:text-lg">{price}</span>}
         </span>
       </button>
-      <div className="absolute bottom-3 right-3.5">{cartButton}</div>
+      {askButton ? (
+        <div className="absolute inset-x-3.5 bottom-3">{askButton}</div>
+      ) : (
+        <div className="absolute bottom-3 right-3.5">{cartButton}</div>
+      )}
     </div>
   );
 }

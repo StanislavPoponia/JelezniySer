@@ -46,6 +46,24 @@ export async function addCollectionItem({ title, description, file }: Collection
   }
 }
 
+export async function addYouTubeItem({
+  title,
+  description,
+  videoId,
+}: {
+  title: string;
+  description: string;
+  videoId: string;
+}) {
+  const { error } = await createClient().from("collection_items").insert({
+    title: title.trim(),
+    description: description.trim() || null,
+    media_path: videoId,
+    media_type: "youtube",
+  });
+  if (error) throw error;
+}
+
 export async function deleteCollectionItem(item: CollectionItem) {
   const supabase = createClient();
   // select: без прав RLS видалення не дає помилки, а просто не чіпає жодного рядка.
@@ -56,5 +74,7 @@ export async function deleteCollectionItem(item: CollectionItem) {
     .select("id");
 
   if (error || !data?.length) throw error ?? new Error("Запис не видалено");
-  await supabase.storage.from(COLLECTION_BUCKET).remove([item.mediaPath]);
+  if (item.mediaType !== "youtube") {
+    await supabase.storage.from(COLLECTION_BUCKET).remove([item.mediaPath]);
+  }
 }

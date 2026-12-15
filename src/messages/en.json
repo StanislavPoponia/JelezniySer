@@ -14,10 +14,12 @@
     "contacts": "Contacts",
     "shop": "Shop",
     "repair": "Repair",
-    "collection": "My collection",
+    "collection": "Collection",
+    "collectionAdmin": "My collection",
     "login": "Log in",
     "logout": "Log out",
-    "cart": "Cart"
+    "cart": "Cart",
+    "orders": "Orders"
   },
   "footer": {
     "rights": "All rights reserved."
@@ -107,7 +109,8 @@
     "order": "Order a service"
   },
   "collection": {
-    "title": "My collection",
+    "title": "Collection",
+    "titleAdmin": "My collection",
     "intro": "Photos and videos of master Serhii's work.",
     "soon": "Works will appear soon.",
     "add": "Add",
@@ -124,6 +127,10 @@
       "saving": "Uploading…",
       "fileType": "This format is not supported. Choose a photo or an MP4, WebM or MOV video.",
       "videoTooBig": "The video is too large. The maximum size is {size} MB.",
+      "sourceFile": "From device",
+      "sourceYoutube": "YouTube",
+      "youtubeLabel": "YouTube link",
+      "youtubeLink": "This does not look like a YouTube link. Paste a video URL, e.g. https://youtu.be/…",
       "saveError": "Could not save. Check your connection and try again."
     }
   },
@@ -148,7 +155,18 @@
     "clearConfirm": "Remove all products from the cart?",
     "noMore": "No more in stock",
     "soldOut": "Out of stock",
-    "available": "Only {count} in stock"
+    "available": "Only {count} in stock",
+    "customer": "Order for:",
+    "form": {
+      "heading": "Place your order",
+      "name": "First and last name",
+      "phone": "Phone number",
+      "email": "Email",
+      "hint": "We will email you that the order is being processed.",
+      "submit": "Confirm order",
+      "sending": "Sending…",
+      "error": "Could not place the order. Check the details and try again."
+    }
   },
   "auth": {
     "email": "Email",
@@ -229,5 +247,27 @@
     "price": "Price, UAH (optional)",
     "stock": "Quantity in stock",
     "pieces": "{count} pcs"
+  },
+  "orders": {
+    "button": "Your orders",
+    "title": "Your orders",
+    "adminTitle": "Customer orders",
+    "adminIntro": "All shop orders: customer contacts, products and quantities.",
+    "adminEmpty": "No orders yet.",
+    "customer": "Customer",
+    "phone": "Phone",
+    "email": "Email",
+    "notProvided": "not provided",
+    "delete": "Cancel order and return products",
+    "deleteConfirm": "Cancel the order from “{name}”? Products return to the shop and the customer will see it as “Cancelled”.",
+    "deleteError": "Could not delete the order.",
+    "cancelled": "Cancelled",
+    "completed": "Completed",
+    "complete": "Mark as completed",
+    "completedPage": "Completed orders",
+    "completedTitle": "Completed orders",
+    "completedIntro": "Archive of orders that have been fulfilled.",
+    "completedEmpty": "No completed orders yet.",
+    "backToOrders": "Back to orders"
   }
 }
